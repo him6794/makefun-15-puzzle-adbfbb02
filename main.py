@@ -98,7 +98,7 @@ def solve_board(board, n):
                     nh = ph + manh[tile][blank] - manh[tile][nb]
                     nodes.append((ns, nb, ng, idx, mv, nh, plc))
                     counter += 1
-                    heapq.heappush(heap, (ng + W * nh, nh, counter,
+                    heapq.heappush(heap, (ng + W * nh, -nh, counter,
                                           len(nodes) - 1))
     return ''  # unreachable for solvable boards
 
