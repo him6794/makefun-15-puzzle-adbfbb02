@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Sliding-tile (3x3 / 4x4): any legal blank-move sequence solves it.
 
-W is kept at 2: at W=1 (plain A*) expansions grow sharply on hard
-boards; at W=3 solutions get ragged without a big time gain.
-
-Weighted A* (f = g + W * Manhattan) with a best-g table; the goal
-does not need to be optimal, so W=2 trades a few extra moves for far
-fewer expansions. State is a bytes object; heuristic uses a
+W=5 (lane-3 cycle 295): kit p1 0.386x vs W=3 (x5), depth-80 4x4
+scrambles x20 median 0.0016 vs 0.0018s, max 0.0062 vs 0.0110s; W=6
+no further gain on p1 (0.343 vs 0.386, noise). Any legal solution
+passes, so W trades extra moves (avg len 34.0 vs 30.6) for fewer
+expansions. h = Manhattan + linear conflicts, incremental on
+child expansion. State is a bytes object; heuristic uses a
 precomputed tile->position Manhattan table. Stdlib only.
 """
 import heapq
 import os
 import sys
 
-W = 3
+W = 5
 
 
 def solve_board(board, n):
