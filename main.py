@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Sliding-tile (3x3 / 4x4): any legal blank-move sequence solves it.
 
+W is kept at 2: at W=1 (plain A*) expansions grow sharply on hard
+boards; at W=3 solutions get ragged without a big time gain.
+
 Weighted A* (f = g + W * Manhattan) with a best-g table; the goal
 does not need to be optimal, so W=2 trades a few extra moves for far
 fewer expansions. State is a bytes object; heuristic uses a
