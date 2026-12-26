@@ -69,7 +69,7 @@ def solve_board(board, n):
     def _lc_total(st):
         return sum(_lc_row(st, r) for r in range(n)) + sum(_lc_col(st, c) for c in range(n))
     h0 = sum(manh[t][p] for p, t in enumerate(board) if t)
-    nodes = [(board, start_blank, 0, -1, '', h0, _lc_total(board))]
+    nodes = [(board, start_blank, 0, -1, '', h0, 0)]
     heap = [(W * h0, h0, 0, 0)]  # (f, h, counter, node_idx)
     counter = 0
     while heap:
