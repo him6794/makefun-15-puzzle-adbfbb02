@@ -33,6 +33,28 @@ def solve_board(board, n):
         for pos, tile in enumerate(state):
             if tile:
                 s += manh[tile][pos]
+        # linear conflict: +2 per pair of tiles in their goal row/col
+        # but in reversed order
+        for r in range(n):
+            seq = []
+            for c in range(n):
+                tile = state[r * n + c]
+                if tile and (tile - 1) // n == r:
+                    seq.append((tile - 1) % n)
+            for i in range(len(seq)):
+                for j in range(i + 1, len(seq)):
+                    if seq[i] > seq[j]:
+                        s += 2
+        for c in range(n):
+            seq = []
+            for r in range(n):
+                tile = state[r * n + c]
+                if tile and (tile - 1) % n == c:
+                    seq.append((tile - 1) // n)
+            for i in range(len(seq)):
+                for j in range(i + 1, len(seq)):
+                    if seq[i] > seq[j]:
+                        s += 2
         return s
 
     start_blank = board.index(0)
