@@ -13,7 +13,7 @@ import heapq
 import os
 import sys
 
-W = 2
+W = 3
 
 
 def solve_board(board, n):
