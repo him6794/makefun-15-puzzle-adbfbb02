@@ -68,7 +68,7 @@ def solve_board(board, n):
     # nodes[idx] = (state, blank, g, parent_idx, move_from_parent, h, lc)
     def _lc_total(st):
         return sum(_lc_row(st, r) for r in range(n)) + sum(_lc_col(st, c) for c in range(n))
-    h0 = h(board)
+    h0 = sum(manh[t][p] for p, t in enumerate(board) if t)
     nodes = [(board, start_blank, 0, -1, '', h0, _lc_total(board))]
     heap = [(W * h0, h0, 0, 0)]  # (f, h, counter, node_idx)
     counter = 0
@@ -96,14 +96,7 @@ def solve_board(board, n):
                     best[ns] = ng
                     tile = state[nb]
                     nh = ph + manh[tile][blank] - manh[tile][nb]
-                    if nr == r:  # horizontal: row r + cols c, nc affected
-                        nlc = _lc_row(ns, r) + _lc_col(ns, c) + _lc_col(ns, nc)
-                        olc = _lc_row(state, r) + _lc_col(state, c) + _lc_col(state, nc)
-                    else:  # vertical: col c + rows r, nr affected
-                        nlc = _lc_col(ns, c) + _lc_row(ns, r) + _lc_row(ns, nr)
-                        olc = _lc_col(state, c) + _lc_row(state, r) + _lc_row(state, nr)
-                    nh += nlc - olc
-                    nodes.append((ns, nb, ng, idx, mv, nh, plc + nlc - olc))
+                    nodes.append((ns, nb, ng, idx, mv, nh, plc))
                     counter += 1
                     heapq.heappush(heap, (ng + W * nh, nh, counter,
                                           len(nodes) - 1))
