@@ -28,45 +28,59 @@ def solve_board(board, n):
             r, c = divmod(pos, n)
             manh[tile][pos] = abs(r - gr) + abs(c - gc)
 
+    def _lc_row(state, r):
+        seq = []
+        for c in range(n):
+            tile = state[r * n + c]
+            if tile and (tile - 1) // n == r:
+                seq.append((tile - 1) % n)
+        s = 0
+        for i in range(len(seq)):
+            for j in range(i + 1, len(seq)):
+                if seq[i] > seq[j]:
+                    s += 2
+        return s
+    def _lc_col(state, c):
+        seq = []
+        for r in range(n):
+            tile = state[r * n + c]
+            if tile and (tile - 1) % n == c:
+                seq.append((tile - 1) // n)
+        s = 0
+        for i in range(len(seq)):
+            for j in range(i + 1, len(seq)):
+                if seq[i] > seq[j]:
+                    s += 2
+        return s
     def h(state):
         s = 0
         for pos, tile in enumerate(state):
             if tile:
                 s += manh[tile][pos]
-        # linear conflict: +2 per pair of tiles in their goal row/col
-        # but in reversed order
         for r in range(n):
-            seq = []
-            for c in range(n):
-                tile = state[r * n + c]
-                if tile and (tile - 1) // n == r:
-                    seq.append((tile - 1) % n)
-            for i in range(len(seq)):
-                for j in range(i + 1, len(seq)):
-                    if seq[i] > seq[j]:
-                        s += 2
+            s += _lc_row(state, r)
         for c in range(n):
-            seq = []
-            for r in range(n):
-                tile = state[r * n + c]
-                if tile and (tile - 1) % n == c:
-                    seq.append((tile - 1) // n)
-            for i in range(len(seq)):
-                for j in range(i + 1, len(seq)):
-                    if seq[i] > seq[j]:
-                        s += 2
+            s += _lc_col(state, c)
         return s
 
     start_blank = board.index(0)
     best = {board: 0}
-    # heap entries: (f, h, counter, state, blank, moves)
-    heap = [(W * h(board), h(board), 0, board, start_blank, '')]
+    # nodes[idx] = (state, blank, g, parent_idx, move_from_parent, h, lc)
+    def _lc_total(st):
+        return sum(_lc_row(st, r) for r in range(n)) + sum(_lc_col(st, c) for c in range(n))
+    h0 = h(board)
+    nodes = [(board, start_blank, 0, -1, '', h0, _lc_total(board))]
+    heap = [(W * h0, h0, 0, 0)]  # (f, h, counter, node_idx)
     counter = 0
     while heap:
-        _, _, _, state, blank, moves = heapq.heappop(heap)
-        g = len(moves)
+        _, _, _, idx = heapq.heappop(heap)
+        state, blank, g, _parent, _mv, ph, plc = nodes[idx]
         if state == goal:
-            return moves
+            out = []
+            while idx >= 0:
+                out.append(nodes[idx][4])
+                idx = nodes[idx][3]
+            return ''.join(reversed(out[:-1]))
         if g > best.get(state, g + 1):
             continue
         r, c = divmod(blank, n)
@@ -80,10 +94,19 @@ def solve_board(board, n):
                 ng = g + 1
                 if ng < best.get(ns, 1 << 30):
                     best[ns] = ng
-                    nh = h(ns)
+                    tile = state[nb]
+                    nh = ph + manh[tile][blank] - manh[tile][nb]
+                    if nr == r:  # horizontal: row r + cols c, nc affected
+                        nlc = _lc_row(ns, r) + _lc_col(ns, c) + _lc_col(ns, nc)
+                        olc = _lc_row(state, r) + _lc_col(state, c) + _lc_col(state, nc)
+                    else:  # vertical: col c + rows r, nr affected
+                        nlc = _lc_col(ns, c) + _lc_row(ns, r) + _lc_row(ns, nr)
+                        olc = _lc_col(state, c) + _lc_row(state, r) + _lc_row(state, nr)
+                    nh += nlc - olc
+                    nodes.append((ns, nb, ng, idx, mv, nh, plc + nlc - olc))
                     counter += 1
-                    heapq.heappush(heap, (ng + W * nh, nh, counter, ns, nb,
-                                          moves + mv))
+                    heapq.heappush(heap, (ng + W * nh, nh, counter,
+                                          len(nodes) - 1))
     return ''  # unreachable for solvable boards
 
 
