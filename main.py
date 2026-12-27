@@ -28,6 +28,15 @@ def solve_board(board, n):
             r, c = divmod(pos, n)
             manh[tile][pos] = abs(r - gr) + abs(c - gc)
 
+    _NB = []
+    for _b in range(n * n):
+        _r, _c = divmod(_b, n)
+        _lst = []
+        for _dr, _dc, _mv in ((-1, 0, 'U'), (1, 0, 'D'), (0, -1, 'L'), (0, 1, 'R')):
+            _nr, _nc = _r + _dr, _c + _dc
+            if 0 <= _nr < n and 0 <= _nc < n:
+                _lst.append((_nr * n + _nc, _mv))
+        _NB.append(_lst)
     start_blank = board.index(0)
     best = {board: 0}
     # nodes[idx] = (state, blank, g, parent_idx, move_from_parent, h, lc)
@@ -46,23 +55,19 @@ def solve_board(board, n):
             return ''.join(reversed(out[:-1]))
         if g > best.get(state, g + 1):
             continue
-        r, c = divmod(blank, n)
-        for dr, dc, mv in ((-1, 0, 'U'), (1, 0, 'D'), (0, -1, 'L'), (0, 1, 'R')):
-            nr, nc = r + dr, c + dc
-            if 0 <= nr < n and 0 <= nc < n:
-                nb = nr * n + nc
-                lst = bytearray(state)
-                lst[blank], lst[nb] = lst[nb], 0
-                ns = bytes(lst)
-                ng = g + 1
-                if ng < best.get(ns, 1 << 30):
-                    best[ns] = ng
-                    tile = state[nb]
-                    nh = ph + manh[tile][blank] - manh[tile][nb]
-                    nodes.append((ns, nb, ng, idx, mv, nh))
-                    counter += 1
-                    heapq.heappush(heap, (ng + W * nh, -nh, counter,
-                                          len(nodes) - 1))
+        for nb, mv in _NB[blank]:
+            lst = bytearray(state)
+            lst[blank], lst[nb] = lst[nb], 0
+            ns = bytes(lst)
+            ng = g + 1
+            if ng < best.get(ns, 1 << 30):
+                best[ns] = ng
+                tile = state[nb]
+                nh = ph + manh[tile][blank] - manh[tile][nb]
+                nodes.append((ns, nb, ng, idx, mv, nh))
+                counter += 1
+                heapq.heappush(heap, (ng + W * nh, -nh, counter,
+                                      len(nodes) - 1))
     return ''  # unreachable for solvable boards
 
 
