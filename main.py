@@ -13,7 +13,7 @@ import heapq
 import os
 import sys
 
-W = 6  # cycle638: depth100/150 random walks x20 x2 seeds totals 1.117 vs W=5 1.310s
+W = 7  # cycle529: hard-walk depth100/150 x20 x2 seeds total 0.936 vs W=6 1.039s
 
 
 def solve_board(board, n):
