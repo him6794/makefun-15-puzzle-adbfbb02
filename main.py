@@ -44,7 +44,7 @@ def solve_board(board, n):
     nodes = [(board, start_blank, 0, -1, '', h0)]
     heap = [(W * h0, h0, 0, 0)]  # (f, h, counter, node_idx)
     counter = 0
-    _push = heapq.heappush; _pop = heapq.heappop
+    _push = heapq.heappush; _pop = heapq.heappop; _best_get = best.get; _NB_local = _NB
     while heap:
         _, _, _, idx = _pop(heap)
         state, blank, g, _parent, _mv, ph = nodes[idx]
@@ -54,17 +54,17 @@ def solve_board(board, n):
                 out.append(nodes[idx][4])
                 idx = nodes[idx][3]
             return ''.join(reversed(out[:-1]))
-        if g > best.get(state, g + 1):
+        if g > _best_get(state, g + 1):
             continue
         _pb = nodes[_parent][1] if _parent >= 0 else -1
-        for nb, mv in _NB[blank]:
+        for nb, mv in _NB_local[blank]:
             if nb == _pb:
                 continue
             lst = bytearray(state)
             lst[blank], lst[nb] = lst[nb], 0
             ns = bytes(lst)
             ng = g + 1
-            if ng < best.get(ns, 1 << 30):
+            if ng < _best_get(ns, 1 << 30):
                 best[ns] = ng
                 tile = state[nb]
                 nh = ph + manh[tile][blank] - manh[tile][nb]
