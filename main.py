@@ -54,6 +54,39 @@ def solve_board(board, n):
             for j in range(i + 1, len(seq)):
                 if (seq[j] - 1) // n < gi: bad += 1
         return 2 * bad
+
+    def _tile_col_contrib(st, c, r_tile):
+        # Linear-conflict pairs involving only the tile at (r_tile, c)
+        # in column c (goal-column tiles only).
+        t = st[r_tile * n + c]
+        if not t or (t - 1) % n != c:
+            return 0
+        gr_t = (t - 1) // n
+        bad = 0
+        for r in range(n):
+            if r == r_tile:
+                continue
+            t2 = st[r * n + c]
+            if t2 and (t2 - 1) % n == c:
+                gr2 = (t2 - 1) // n
+                if (r < r_tile and gr2 > gr_t) or (r > r_tile and gr2 < gr_t):
+                    bad += 1
+        return 2 * bad
+    def _tile_row_contrib(st, r, c_tile):
+        t = st[r * n + c_tile]
+        if not t or (t - 1) // n != r:
+            return 0
+        gc_t = (t - 1) % n
+        bad = 0
+        for c in range(n):
+            if c == c_tile:
+                continue
+            t2 = st[r * n + c]
+            if t2 and (t2 - 1) // n == r:
+                gc2 = (t2 - 1) % n
+                if (c < c_tile and gc2 > gc_t) or (c > c_tile and gc2 < gc_t):
+                    bad += 1
+        return 2 * bad
     def _lc_full(st):
         return sum(_row_lc(st, r) for r in range(n)) + sum(_col_lc(st, c) for c in range(n))
     start_blank = board.index(0)
@@ -88,9 +121,11 @@ def solve_board(board, n):
                 tile = state[nb]
                 br, bc = divmod(blank, n); nr, nc = divmod(nb, n)
                 if br == nr:
-                    nlc = plc - _col_lc(state, nc) - _col_lc(state, bc) + _col_lc(ns, nc) + _col_lc(ns, bc)
+                    # Horizontal: only the moved tile's column contributions change.
+                    nlc = plc - _tile_col_contrib(state, nc, nr) + _tile_col_contrib(ns, bc, nr)
                 else:
-                    nlc = plc - _row_lc(state, nr) - _row_lc(state, br) + _row_lc(ns, nr) + _row_lc(ns, br)
+                    # Vertical: only the moved tile's row contributions change.
+                    nlc = plc - _tile_row_contrib(state, nr, nc) + _tile_row_contrib(ns, br, nc)
                 nh = ph + manh[tile][blank] - manh[tile][nb] + nlc - plc
                 nodes.append((ns, nb, ng, idx, mv, nh, nlc))
                 counter += 1
