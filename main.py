@@ -98,6 +98,7 @@ def solve_board(board, n):
     heap = [(W * h0, h0, 0, 0)]  # (f, h, counter, node_idx)
     counter = 0
     _push = heapq.heappush; _pop = heapq.heappop; _best_get = best.get; _NB_local = _NB
+    _tcc = _tile_col_contrib; _trc = _tile_row_contrib
     while heap:
         _, _, _, idx = _pop(heap)
         state, blank, g, _parent, _mv, ph, plc = nodes[idx]
@@ -123,10 +124,10 @@ def solve_board(board, n):
                 br, bc = divmod(blank, n); nr, nc = divmod(nb, n)
                 if br == nr:
                     # Horizontal: only the moved tile's column contributions change.
-                    nlc = plc - _tile_col_contrib(state, nc, nr) + _tile_col_contrib(ns, bc, nr)
+                    nlc = plc - _tcc(state, nc, nr) + _tcc(ns, bc, nr)
                 else:
                     # Vertical: only the moved tile's row contributions change.
-                    nlc = plc - _tile_row_contrib(state, nr, nc) + _tile_row_contrib(ns, br, nc)
+                    nlc = plc - _trc(state, nr, nc) + _trc(ns, br, nc)
                 nh = ph + manh[tile][blank] - manh[tile][nb] + nlc - plc
                 nodes.append((ns, nb, ng, idx, mv, nh, nlc))
                 counter += 1
