@@ -56,7 +56,10 @@ def solve_board(board, n):
             return ''.join(reversed(out[:-1]))
         if g > best.get(state, g + 1):
             continue
+        _pb = nodes[_parent][1] if _parent >= 0 else -1
         for nb, mv in _NB[blank]:
+            if nb == _pb:
+                continue
             lst = bytearray(state)
             lst[blank], lst[nb] = lst[nb], 0
             ns = bytes(lst)
