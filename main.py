@@ -70,7 +70,7 @@ def solve_board(board, n):
                 nh = ph + manh[tile][blank] - manh[tile][nb]
                 nodes.append((ns, nb, ng, idx, mv, nh))
                 counter += 1
-                _push(heap, (ng + W * nh, -nh, counter,
+                _push(heap, (ng + W * nh, nh, counter,
                                       len(nodes) - 1))
     return ''  # unreachable for solvable boards
 
