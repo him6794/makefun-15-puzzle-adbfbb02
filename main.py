@@ -44,8 +44,9 @@ def solve_board(board, n):
     nodes = [(board, start_blank, 0, -1, '', h0)]
     heap = [(W * h0, h0, 0, 0)]  # (f, h, counter, node_idx)
     counter = 0
+    _push = heapq.heappush; _pop = heapq.heappop
     while heap:
-        _, _, _, idx = heapq.heappop(heap)
+        _, _, _, idx = _pop(heap)
         state, blank, g, _parent, _mv, ph = nodes[idx]
         if state == goal:
             out = []
@@ -66,7 +67,7 @@ def solve_board(board, n):
                 nh = ph + manh[tile][blank] - manh[tile][nb]
                 nodes.append((ns, nb, ng, idx, mv, nh))
                 counter += 1
-                heapq.heappush(heap, (ng + W * nh, -nh, counter,
+                _push(heap, (ng + W * nh, -nh, counter,
                                       len(nodes) - 1))
     return ''  # unreachable for solvable boards
 
