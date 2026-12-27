@@ -37,17 +37,36 @@ def solve_board(board, n):
             if 0 <= _nr < n and 0 <= _nc < n:
                 _lst.append((_nr * n + _nc, _mv))
         _NB.append(_lst)
+
+    def _row_lc(st, r):
+        seq = [st[r * n + c] for c in range(n) if st[r * n + c] and (st[r * n + c] - 1) // n == r]
+        bad = 0
+        for i in range(len(seq)):
+            gi = (seq[i] - 1) % n
+            for j in range(i + 1, len(seq)):
+                if (seq[j] - 1) % n < gi: bad += 1
+        return 2 * bad
+    def _col_lc(st, c):
+        seq = [st[r * n + c] for r in range(n) if st[r * n + c] and (st[r * n + c] - 1) % n == c]
+        bad = 0
+        for i in range(len(seq)):
+            gi = (seq[i] - 1) // n
+            for j in range(i + 1, len(seq)):
+                if (seq[j] - 1) // n < gi: bad += 1
+        return 2 * bad
+    def _lc_full(st):
+        return sum(_row_lc(st, r) for r in range(n)) + sum(_col_lc(st, c) for c in range(n))
     start_blank = board.index(0)
     best = {board: 0}
     # nodes[idx] = (state, blank, g, parent_idx, move_from_parent, h, lc)
-    h0 = sum(manh[t][p] for p, t in enumerate(board) if t)
-    nodes = [(board, start_blank, 0, -1, '', h0)]
+    h0 = sum(manh[t][p] for p, t in enumerate(board) if t) + _lc_full(board)
+    nodes = [(board, start_blank, 0, -1, '', h0, _lc_full(board))]
     heap = [(W * h0, h0, 0, 0)]  # (f, h, counter, node_idx)
     counter = 0
     _push = heapq.heappush; _pop = heapq.heappop; _best_get = best.get; _NB_local = _NB
     while heap:
         _, _, _, idx = _pop(heap)
-        state, blank, g, _parent, _mv, ph = nodes[idx]
+        state, blank, g, _parent, _mv, ph, plc = nodes[idx]
         if state == goal:
             out = []
             while idx >= 0:
@@ -67,8 +86,13 @@ def solve_board(board, n):
             if ng < _best_get(ns, 1 << 30):
                 best[ns] = ng
                 tile = state[nb]
-                nh = ph + manh[tile][blank] - manh[tile][nb]
-                nodes.append((ns, nb, ng, idx, mv, nh))
+                br, bc = divmod(blank, n); nr, nc = divmod(nb, n)
+                if br == nr:
+                    nlc = plc - _col_lc(state, nc) - _col_lc(state, bc) + _col_lc(ns, nc) + _col_lc(ns, bc)
+                else:
+                    nlc = plc - _row_lc(state, nr) - _row_lc(state, br) + _row_lc(ns, nr) + _row_lc(ns, br)
+                nh = ph + manh[tile][blank] - manh[tile][nb] + nlc - plc
+                nodes.append((ns, nb, ng, idx, mv, nh, nlc))
                 counter += 1
                 _push(heap, (ng + W * nh, nh, counter,
                                       len(nodes) - 1))
