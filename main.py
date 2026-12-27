@@ -92,8 +92,9 @@ def solve_board(board, n):
     start_blank = board.index(0)
     best = {board: 0}
     # nodes[idx] = (state, blank, g, parent_idx, move_from_parent, h, lc)
-    h0 = sum(manh[t][p] for p, t in enumerate(board) if t) + _lc_full(board)
-    nodes = [(board, start_blank, 0, -1, '', h0, _lc_full(board))]
+    _lc0 = _lc_full(board)
+    h0 = sum(manh[t][p] for p, t in enumerate(board) if t) + _lc0
+    nodes = [(board, start_blank, 0, -1, '', h0, _lc0)]
     heap = [(W * h0, h0, 0, 0)]  # (f, h, counter, node_idx)
     counter = 0
     _push = heapq.heappush; _pop = heapq.heappop; _best_get = best.get; _NB_local = _NB
