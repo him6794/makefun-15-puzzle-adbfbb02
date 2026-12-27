@@ -32,12 +32,12 @@ def solve_board(board, n):
     best = {board: 0}
     # nodes[idx] = (state, blank, g, parent_idx, move_from_parent, h, lc)
     h0 = sum(manh[t][p] for p, t in enumerate(board) if t)
-    nodes = [(board, start_blank, 0, -1, '', h0, 0)]
+    nodes = [(board, start_blank, 0, -1, '', h0)]
     heap = [(W * h0, h0, 0, 0)]  # (f, h, counter, node_idx)
     counter = 0
     while heap:
         _, _, _, idx = heapq.heappop(heap)
-        state, blank, g, _parent, _mv, ph, plc = nodes[idx]
+        state, blank, g, _parent, _mv, ph = nodes[idx]
         if state == goal:
             out = []
             while idx >= 0:
@@ -59,7 +59,7 @@ def solve_board(board, n):
                     best[ns] = ng
                     tile = state[nb]
                     nh = ph + manh[tile][blank] - manh[tile][nb]
-                    nodes.append((ns, nb, ng, idx, mv, nh, plc))
+                    nodes.append((ns, nb, ng, idx, mv, nh))
                     counter += 1
                     heapq.heappush(heap, (ng + W * nh, -nh, counter,
                                           len(nodes) - 1))
