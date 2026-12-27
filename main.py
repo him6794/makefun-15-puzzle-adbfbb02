@@ -28,46 +28,9 @@ def solve_board(board, n):
             r, c = divmod(pos, n)
             manh[tile][pos] = abs(r - gr) + abs(c - gc)
 
-    def _lc_row(state, r):
-        seq = []
-        for c in range(n):
-            tile = state[r * n + c]
-            if tile and (tile - 1) // n == r:
-                seq.append((tile - 1) % n)
-        s = 0
-        for i in range(len(seq)):
-            for j in range(i + 1, len(seq)):
-                if seq[i] > seq[j]:
-                    s += 2
-        return s
-    def _lc_col(state, c):
-        seq = []
-        for r in range(n):
-            tile = state[r * n + c]
-            if tile and (tile - 1) % n == c:
-                seq.append((tile - 1) // n)
-        s = 0
-        for i in range(len(seq)):
-            for j in range(i + 1, len(seq)):
-                if seq[i] > seq[j]:
-                    s += 2
-        return s
-    def h(state):
-        s = 0
-        for pos, tile in enumerate(state):
-            if tile:
-                s += manh[tile][pos]
-        for r in range(n):
-            s += _lc_row(state, r)
-        for c in range(n):
-            s += _lc_col(state, c)
-        return s
-
     start_blank = board.index(0)
     best = {board: 0}
     # nodes[idx] = (state, blank, g, parent_idx, move_from_parent, h, lc)
-    def _lc_total(st):
-        return sum(_lc_row(st, r) for r in range(n)) + sum(_lc_col(st, c) for c in range(n))
     h0 = sum(manh[t][p] for p, t in enumerate(board) if t)
     nodes = [(board, start_blank, 0, -1, '', h0, 0)]
     heap = [(W * h0, h0, 0, 0)]  # (f, h, counter, node_idx)
