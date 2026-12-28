@@ -121,6 +121,7 @@ def solve_board(board, n):
         if g > _best_get(state, g + 1):
             continue
         _pb = nodes[_parent][1] if _parent >= 0 else -1
+        _br, _bc = divmod(blank, n)
         for nb, mv in _NB_local[blank]:
             if nb == _pb:
                 continue
@@ -131,13 +132,13 @@ def solve_board(board, n):
             if ng < _best_get(ns, 1 << 30):
                 best[ns] = ng
                 tile = state[nb]
-                br, bc = divmod(blank, n); nr, nc = divmod(nb, n)
-                if br == nr:
+                nr, nc = divmod(nb, n)
+                if _br == nr:
                     # Horizontal: only the moved tile's column contributions change.
-                    nlc = plc - _tcc(state, nc, nr) + _tcc(ns, bc, nr)
+                    nlc = plc - _tcc(state, nc, nr) + _tcc(ns, _bc, nr)
                 else:
                     # Vertical: only the moved tile's row contributions change.
-                    nlc = plc - _trc(state, nr, nc) + _trc(ns, br, nc)
+                    nlc = plc - _trc(state, nr, nc) + _trc(ns, _br, nc)
                 nh = ph + manh[tile][blank] - manh[tile][nb] + nlc - plc
                 nodes.append((ns, nb, ng, idx, mv, nh, nlc))
                 counter += 1
