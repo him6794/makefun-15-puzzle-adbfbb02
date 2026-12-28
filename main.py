@@ -20,6 +20,16 @@ def solve_board(board, n):
     goal = bytes(range(1, n * n)) + b'\x00'
     if board == goal:
         return ''
+    # Parity gate: unsolvable boards return '' in O(n^2) instead of draining the heap.
+    _inv = 0
+    for _i, _t in enumerate(board):
+        if _t:
+            _inv += sum(1 for _u in board[_i + 1:] if _u and _u < _t)
+    if n % 2:
+        if _inv % 2:
+            return ''
+    elif (_inv + (n - board.index(0) // n)) % 2 == 0:
+        return ''
     # manhattan[tile][pos] (tile 0 unused)
     manh = [[0] * (n * n) for _ in range(n * n)]
     for tile in range(1, n * n):
